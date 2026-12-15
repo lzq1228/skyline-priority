@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Skyline Priority — 75-Second Reaction Run</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app">
+    <header id="hud">
+      <div class="hud-item"><span class="hud-label">TIME</span><span id="hud-time">75.0</span></div>
+      <div class="hud-item"><span class="hud-label">SCORE</span><span id="hud-score">0</span></div>
+      <div class="hud-item"><span class="hud-label">STREAK</span><span id="hud-streak">×0</span></div>
+      <div id="hud-directive" aria-live="polite"></div>
+      <div class="hud-controls">
+        <button id="btn-colorblind" type="button" aria-pressed="false" title="Colorblind-friendly palette">◐</button>
+        <button id="btn-mute" type="button" aria-pressed="false" title="Mute">🔊</button>
+        <button id="btn-pause" type="button" title="Pause (P)">⏸</button>
+      </div>
+    </header>
+
+    <section id="stage">
+      <canvas id="game"></canvas>
+
+      <div id="overlay-menu" class="overlay">
+        <h1>SKYLINE<br>PRIORITY</h1>
+        <p class="tagline">75 seconds. Guard the sky lane.<br>
+          Tap the real targets, never the decoys — and follow the coach.</p>
+        <ul class="legend">
+          <li><span class="swatch drone"></span> Drone · 10</li>
+          <li><span class="swatch speeder"></span> Speeder · 20</li>
+          <li><span class="swatch beacon"></span> Beacon · 15</li>
+          <li><span class="swatch decoy"></span> Decoy · −15</li>
+        </ul>
+        <p class="howto">Coach directives rotate in from 0:10 — priority hits score double.</p>
+        <button id="btn-start" class="primary" type="button">START RUN</button>
+        <div id="menu-board" class="board"></div>
+      </div>
+
+      <div id="overlay-results" class="overlay hidden">
+        <h2>RUN COMPLETE</h2>
+        <div id="skill-card"></div>
+        <form id="save-score">
+          <input id="player-name" maxlength="12" placeholder="YOUR TAG" autocomplete="off">
+          <button class="primary" type="submit">SAVE SCORE</button>
+        </form>
+        <div id="results-board" class="board"></div>
+        <button id="btn-restart" class="primary" type="button">RUN IT BACK</button>
+      </div>
+
+      <div id="overlay-pause" class="overlay hidden">
+        <h2>PAUSED</h2>
+        <button id="btn-resume" class="primary" type="button">RESUME</button>
+        <button id="btn-quit" type="button">QUIT TO MENU</button>
+      </div>
+    </section>
+
+    <footer>Original fan mini-game · mouse / touch · P pauses · built for the Cloud9 × JetBrains hackathon</footer>
+  </main>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>

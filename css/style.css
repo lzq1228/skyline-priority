@@ -1,0 +1,99 @@
+/* Skyline Priority — skeleton styles (placeholder-grade visuals, polish in January) */
+:root {
+  --bg: #0b1026;
+  --panel: #141b3d;
+  --ink: #eef1ff;
+  --muted: #9aa6d8;
+  --accent: #37e0ff;
+  --accent2: #ffd23f;
+  --danger: #ff5470;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+}
+#app { width: min(980px, 100vw); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+#hud {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  background: var(--panel); border: 1px solid #26306b; border-radius: 10px;
+  padding: 8px 14px; font-variant-numeric: tabular-nums;
+}
+.hud-label { display: block; font-size: 10px; letter-spacing: 2px; color: var(--muted); }
+.hud-item span:last-child { font-size: 22px; font-weight: 700; }
+#hud-directive {
+  flex: 1; text-align: center; font-weight: 800; letter-spacing: 2px;
+  color: var(--accent2); min-height: 1.2em;
+}
+.hud-controls { display: flex; gap: 6px; }
+.hud-controls button {
+  background: #1d2650; color: var(--ink); border: 1px solid #33408a;
+  border-radius: 8px; width: 38px; height: 38px; font-size: 17px; cursor: pointer;
+}
+.hud-controls button[aria-pressed="true"] { background: var(--accent); color: #06202b; }
+
+#stage { position: relative; }
+#game {
+  display: block; width: 100%; aspect-ratio: 16 / 9;
+  background: linear-gradient(#0d1440, #1b2560 70%, #0b1026);
+  border: 1px solid #26306b; border-radius: 12px;
+  touch-action: none; cursor: crosshair;
+}
+
+.overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; text-align: center;
+  background: rgba(8, 11, 32, 0.82); border-radius: 12px; padding: 20px;
+  overflow-y: auto;
+}
+.overlay.hidden { display: none; }
+.overlay h1 { font-size: clamp(34px, 7vw, 64px); letter-spacing: 6px; line-height: 1.05; color: var(--accent); }
+.overlay h2 { font-size: clamp(24px, 4vw, 36px); letter-spacing: 4px; color: var(--accent); }
+.tagline { color: var(--muted); line-height: 1.5; }
+.howto { color: var(--accent2); font-size: 14px; }
+.legend { list-style: none; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 14px; }
+.swatch { display: inline-block; width: 16px; height: 16px; margin-right: 6px; vertical-align: -2px; }
+.swatch.drone   { background: #37e0ff; border-radius: 50%; }
+.swatch.speeder { background: #ffd23f; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.swatch.beacon  { background: #7dff8a; transform: rotate(45deg); }
+.swatch.decoy   { background: #ff5470; clip-path: polygon(20% 0, 0 20%, 30% 50%, 0 80%, 20% 100%, 50% 70%, 80% 100%, 100% 80%, 70% 50%, 100% 20%, 80% 0, 50% 30%); }
+
+button.primary {
+  background: var(--accent); color: #06202b; border: 0; border-radius: 10px;
+  padding: 14px 34px; font-size: 18px; font-weight: 800; letter-spacing: 2px; cursor: pointer;
+}
+button.primary:hover { filter: brightness(1.12); }
+#btn-quit {
+  background: transparent; color: var(--muted); border: 1px solid #33408a;
+  border-radius: 10px; padding: 10px 22px; cursor: pointer; letter-spacing: 2px;
+}
+
+#skill-card {
+  display: grid; grid-template-columns: repeat(3, minmax(110px, 1fr)); gap: 10px;
+}
+#skill-card .stat {
+  background: var(--panel); border: 1px solid #26306b; border-radius: 10px; padding: 10px;
+}
+#skill-card .stat b { display: block; font-size: 26px; }
+#skill-card .stat span { font-size: 10px; letter-spacing: 2px; color: var(--muted); }
+#skill-card .grade b { color: var(--accent2); font-size: 40px; }
+
+#save-score { display: flex; gap: 8px; }
+#player-name {
+  background: #0d1440; color: var(--ink); border: 1px solid #33408a; border-radius: 10px;
+  padding: 12px; font-size: 16px; letter-spacing: 2px; text-transform: uppercase; width: 180px;
+}
+.board { min-width: min(340px, 90%); font-size: 14px; }
+.board h3 { letter-spacing: 3px; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+.board ol { list-style: none; }
+.board li {
+  display: flex; justify-content: space-between; padding: 3px 8px;
+  border-bottom: 1px solid #1d2650; font-variant-numeric: tabular-nums;
+}
+.board .empty { color: var(--muted); }
+footer { color: var(--muted); font-size: 12px; text-align: center; }

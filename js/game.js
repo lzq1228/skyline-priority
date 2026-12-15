@@ -74,12 +74,16 @@ function loadSettings() {
     return { colorblind: false, muted: false, ...JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}') };
   } catch { return { colorblind: false, muted: false }; }
 }
-function saveSettings() { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); }
+function saveSettings() {
+  try { localStorage.setItem(LS_SETTINGS, JSON.stringify(settings)); } catch { /* storage may be unavailable */ }
+}
 
 function loadBoard() {
   try { return JSON.parse(localStorage.getItem(LS_BOARD) || '[]'); } catch { return []; }
 }
-function saveBoard(board) { localStorage.setItem(LS_BOARD, JSON.stringify(board)); }
+function saveBoard(board) {
+  try { localStorage.setItem(LS_BOARD, JSON.stringify(board)); } catch { /* storage may be unavailable */ }
+}
 
 function renderBoard(node, board) {
   node.innerHTML = '<h3>LOCAL LEADERBOARD</h3>' + (board.length === 0
@@ -1307,6 +1311,7 @@ function v2DrawDecoy(t, r, color, now, hot, lifeLeft) {
 }
 
 function drawTargetShape(t, r, color, now, hot, lifeLeft) {
+  r = Math.max(r, 0.1); // spawn scale-in can overshoot below 0; gradients reject negative radii
   ctx.save();
   // soft radial glow under target
   const glowR = r * 2.2;
@@ -1515,6 +1520,7 @@ function tapAt(x, y, slopPx = 0) {
   const palette = settings.colorblind ? PALETTES.colorblind : PALETTES.normal;
   const now = performance.now();
   const elapsed = elapsedMs(now);
+  if (elapsed >= GAME_DURATION_MS) { syncHud(GAME_DURATION_MS); endRun(); return; }
   const target = hitTest(targets, x, y, slopPx);
   if (!target) {
     applyMiss(stats);

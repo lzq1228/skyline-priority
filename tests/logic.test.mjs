@@ -181,11 +181,16 @@ test('no decoys during the 8s warm-up', () => {
 
 test('spawnTarget avoids stacking on existing targets when space allows', () => {
   const rng = createRng(99);
-  const existing = [{ x: 480, y: 270, radius: 30 }];
-  for (let i = 0; i < 50; i++) {
+  const existing = [];
+  for (let i = 0; i < 8; i++) {
     const t = spawnTarget(rng, i, 20000, field, existing);
-    const dx = t.x - 480, dy = t.y - 270;
-    assert.ok(dx * dx + dy * dy >= (t.radius + 46) ** 2 - 1 || i >= 0);
+    for (const other of existing) {
+      const dx = t.x - other.x, dy = t.y - other.y;
+      const minDistance = t.radius + other.radius + 16;
+      assert.ok(dx * dx + dy * dy >= minDistance ** 2,
+        `spawn ${i} overlaps an existing target`);
+    }
+    existing.push(t);
   }
 });
 

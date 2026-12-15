@@ -31,8 +31,20 @@ claimed before it happened.
   and cannot detect overlapping spawns. All three were independently
   verified against the source. A follow-up Junie fix task was interrupted
   by a build-machine runtime restart that wiped Junie's stored
-  authorisation before any edit landed; fixes are pending re-authorisation
-  and will be appended here with commit hashes when they land.
+  authorisation before any edit landed.
+- **Junie fix task (2026-12-15, `--max-steps 40`, after re-authorisation)**:
+  Junie fixed all three findings itself: deadline guard in `tapAt`
+  (elapsed ≥ 75 s ends the run before hit testing), `try/catch` around
+  `saveSettings`/`saveBoard` localStorage writes, and the tautological
+  spawn-spacing assertion replaced with pairwise clearance checks. It
+  added `tests/game.test.mjs` (browser-mocked regression tests for the
+  deadline guard and storage failures) and wired it into `npm test`.
+  Diff reviewed by the integrating agent before commit: minimal, no
+  unrelated refactor. Verified: 24/24 tests green, headless-Chromium
+  full 75 s run reaching the results card with zero page errors (the
+  run also surfaced one pre-existing DeepSeek-pass bug — a negative
+  radial-gradient radius during spawn scale-in — fixed with a one-line
+  radius clamp by the integrating agent, not Junie).
 
 ## AI-assisted development (disclosed)
 

@@ -17,11 +17,22 @@ claimed before it happened.
 - Junie was authorised and verified end-to-end on 2026-12-11 (interactive
   JetBrains AI sign-in, free tier selected, a bounded non-interactive task
   completed against this codebase). On 2026-12-15 the stored authorisation
-  was found expired/lost on the build machine; re-authorisation was started
-  the same day and is **pending the entrant's JetBrains sign-in** before
-  further Junie tasks run. Bounded Junie tasks queued for that session:
-  code review pass over `js/logic.js`, inspection run, and a feature task —
-  their diffs will be appended here with commit hashes when they land.
+  was found expired/lost on the build machine; the entrant re-authorised
+  the same day (free Lite tier, "Authenticated successfully"), and a
+  non-interactive smoke task (`--max-steps 3`, "Reply AUTH OK") completed
+  after fixing the build machine's TLS truststore for Junie build 4289.5.
+- **Junie code-review task (2026-12-15, read-only, `--max-steps 25`)**:
+  Junie reviewed `js/` and `tests/`, ran `npm test` (23/23 green), and
+  reported three verified findings: (P2) `tapAt` in `js/game.js` does not
+  check the 75s deadline, so a tap between deadline and the next frame
+  update could still score; (P3) `saveSettings`/`saveBoard` localStorage
+  writes are unguarded, so a storage exception could abort UI handlers;
+  (P3) the spawn-spacing test assertion ends with always-true `|| i >= 0`
+  and cannot detect overlapping spawns. All three were independently
+  verified against the source. A follow-up Junie fix task was interrupted
+  by a build-machine runtime restart that wiped Junie's stored
+  authorisation before any edit landed; fixes are pending re-authorisation
+  and will be appended here with commit hashes when they land.
 
 ## AI-assisted development (disclosed)
 

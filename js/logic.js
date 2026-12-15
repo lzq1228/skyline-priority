@@ -211,3 +211,20 @@ export function insertScore(board, entry, limit = 10) {
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
 }
+
+// Keyboard reticle: move by (dx, dy) pixels, clamped inside the field.
+// Pure so keyboard control is unit-testable without a DOM.
+export function moveReticle(pos, dx, dy, field) {
+  return {
+    x: Math.min(field.width, Math.max(0, pos.x + dx)),
+    y: Math.min(field.height, Math.max(0, pos.y + dy)),
+  };
+}
+
+// Shareable one-line result summary (clipboard / social copy).
+export function shareText(results) {
+  return `SKYLINE PRIORITY — Grade ${results.grade} · ${results.score} pts · ` +
+    `${results.avgReactionMs}ms avg reaction · ${results.accuracyPct}% accuracy · ` +
+    `${results.priorityPct}% priority calls · best streak x${results.bestStreak}. ` +
+    `75 seconds, guard the sky lane.`;
+}

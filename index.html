@@ -18,10 +18,12 @@
         <button id="btn-mute" type="button" aria-pressed="false" title="Mute">🔊</button>
         <button id="btn-pause" type="button" title="Pause (P)">⏸</button>
       </div>
+      <div id="time-bar" aria-hidden="true"><div id="time-bar-fill"></div></div>
     </header>
 
     <section id="stage">
-      <canvas id="game"></canvas>
+      <canvas id="game" tabindex="0"
+        aria-label="Skyline Priority game field. Tap targets with mouse or touch, or move the reticle with the arrow keys and press Space or Enter to tap. P pauses."></canvas>
 
       <div id="overlay-menu" class="overlay">
         <h1>SKYLINE<br>PRIORITY</h1>
@@ -33,14 +35,41 @@
           <li><span class="swatch beacon"></span> Beacon · 15</li>
           <li><span class="swatch decoy"></span> Decoy · −15</li>
         </ul>
-        <p class="howto">Coach directives rotate in from 0:10 — priority hits score double.</p>
-        <button id="btn-start" class="primary" type="button">START RUN</button>
+        <p class="howto">Coach directives rotate in from 0:10 — priority hits score double.<br>
+          Mouse / touch, or arrow keys + Space / Enter.</p>
+        <div class="menu-buttons">
+          <button id="btn-start" class="primary" type="button">START RUN</button>
+          <button id="btn-howto" class="secondary" type="button">HOW TO PLAY</button>
+        </div>
         <div id="menu-board" class="board"></div>
+      </div>
+
+      <div id="overlay-tutorial" class="overlay hidden" role="dialog" aria-labelledby="tutorial-title">
+        <h2 id="tutorial-title">HOW TO PLAY</h2>
+        <ol class="tutorial-steps">
+          <li><b>1 · Tap the real targets.</b> Drones (10), speeders (20) and beacons (15)
+            drift across the sky lane and fade fast — the ring around each one shows its
+            remaining lifetime. Never tap a decoy (the ✕): −15 and your streak breaks.
+            Tapping empty sky breaks your streak too.</li>
+          <li><b>2 · Follow the coach.</b> From 0:10 a directive rotates every 12 seconds
+            (SPEEDERS FIRST, PROTECT THE BEACONS, CHAIN THE DRONES). The priority type
+            wears a pulsing gold ring and scores double — but let a beacon expire during
+            PROTECT THE BEACONS and you lose 5.</li>
+          <li><b>3 · Controls.</b> Mouse or touch to tap. Or use the arrow keys to move the
+            reticle and Space / Enter to tap. P or Esc pauses. You have 75 seconds —
+            chain hits to build a hot streak.</li>
+        </ol>
+        <button id="btn-tutorial-start" class="primary" type="button">GOT IT — START</button>
       </div>
 
       <div id="overlay-results" class="overlay hidden">
         <h2>RUN COMPLETE</h2>
         <div id="skill-card"></div>
+        <div class="share-row">
+          <button id="btn-share-copy" class="secondary" type="button">COPY RESULT</button>
+          <button id="btn-share-card" class="secondary" type="button">DOWNLOAD SKILL CARD</button>
+        </div>
+        <p id="share-status" aria-live="polite"></p>
         <form id="save-score">
           <input id="player-name" maxlength="12" placeholder="YOUR TAG" autocomplete="off">
           <button class="primary" type="submit">SAVE SCORE</button>
@@ -56,7 +85,7 @@
       </div>
     </section>
 
-    <footer>Original fan mini-game · mouse / touch · P pauses · built for the Cloud9 × JetBrains hackathon</footer>
+    <footer>Original fan mini-game · mouse / touch · arrow keys + Space / Enter · P pauses · built for the Cloud9 × JetBrains hackathon</footer>
   </main>
   <script type="module" src="js/game.js"></script>
 </body>

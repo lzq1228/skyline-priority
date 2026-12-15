@@ -158,3 +158,18 @@ test('insertScore sorts desc and caps the board', () => {
   assert.equal(board[0].score, 500);
   assert.equal(board[9].score, 50);
 });
+
+import { moveReticle, shareText } from '../js/logic.js';
+
+test('moveReticle moves and clamps to the field', () => {
+  assert.deepEqual(moveReticle({ x: 100, y: 100 }, 30, -20, field), { x: 130, y: 80 });
+  assert.deepEqual(moveReticle({ x: 5, y: 535 }, -50, 50, field), { x: 0, y: 540 });
+  assert.deepEqual(moveReticle({ x: 955, y: 5 }, 50, -50, field), { x: 960, y: 0 });
+});
+
+test('shareText summarises a result card', () => {
+  const text = shareText({ grade: 'A', score: 900, avgReactionMs: 420, accuracyPct: 88, priorityPct: 64, bestStreak: 12 });
+  assert.match(text, /Grade A/);
+  assert.match(text, /900 pts/);
+  assert.match(text, /420ms/);
+});

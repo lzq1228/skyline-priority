@@ -22,6 +22,27 @@ export const DIRECTIVES = [
 export const DIRECTIVE_START_MS = 10_000;
 export const DIRECTIVE_WINDOW_MS = 13_000; // 10s + 5x13s = 75s exactly, no truncated final directive
 
+// Depth pass (2026-12-15, designed + coded by deepseek-v4.1-flash-1214 via
+// Bailian free quota, verified/adopted by the entrant's agent): fever combo
+// tiers, perfect-reaction bonus, golden target variant, directive bonus.
+export const PERFECT_MS = 450;
+export const PERFECT_BONUS = 5;
+export const GOLDEN_CHANCE = 0.06;
+export const GOLDEN_LIFETIME_MS = 1400;
+export const GOLDEN_POINTS_MULT = 2;
+export const DIRECTIVE_BONUS = 25;
+export const COMBO_TIERS = [
+  { minStreak: 0,  mult: 1,    label: 'x1' },
+  { minStreak: 5,  mult: 1.25, label: 'x1.25' },
+  { minStreak: 10, mult: 1.5,  label: 'x1.5' },
+  { minStreak: 20, mult: 2,    label: 'x2' },
+];
+export function comboForStreak(streak) {
+  let tier = COMBO_TIERS[0];
+  for (const t of COMBO_TIERS) if (streak >= t.minStreak) tier = t;
+  return tier;
+}
+
 // Deterministic RNG (mulberry32) so tests and seeded demo runs are stable.
 export function createRng(seed) {
   let a = seed >>> 0;
@@ -64,14 +85,17 @@ export function pickType(rng, elapsedMs = Infinity) {
 export function spawnTarget(rng, id, elapsedMs, field, existing = []) {
   const type = pickType(rng, elapsedMs);
   const cfg = TARGET_TYPES[type];
-  const margin = cfg.radius + 8;
+  // Golden variant (deepseek depth pass): real targets only, never in warm-up.
+  const golden = type !== 'decoy' && elapsedMs >= 8_000 && rng() < GOLDEN_CHANCE;
+  const radius = golden ? Math.max(18, cfg.radius - 6) : cfg.radius;
+  const margin = radius + 8;
   // Reject stacked spawns (ambiguous taps): up to 8 candidates, then accept.
   let x = margin, y = margin;
   for (let attempt = 0; attempt < 8; attempt++) {
     x = margin + rng() * Math.max(1, field.width - margin * 2);
     y = margin + rng() * Math.max(1, field.height - margin * 2);
     const clear = existing.every((t) => {
-      const dx = x - t.x, dy = y - t.y, min = cfg.radius + t.radius + 16;
+      const dx = x - t.x, dy = y - t.y, min = radius + t.radius + 16;
       return dx * dx + dy * dy >= min * min;
     });
     if (clear) break;
@@ -82,12 +106,13 @@ export function spawnTarget(rng, id, elapsedMs, field, existing = []) {
   return {
     id,
     type,
+    golden,
     x, y,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed,
-    radius: cfg.radius,
+    radius,
     spawnedAtMs: elapsedMs,
-    expiresAtMs: elapsedMs + cfg.lifetimeMs,
+    expiresAtMs: elapsedMs + (golden ? GOLDEN_LIFETIME_MS : cfg.lifetimeMs),
   };
 }
 
@@ -133,6 +158,11 @@ export function createStats() {
     directiveHits: 0,
     priorityHits: 0,
     hitsByType: { drone: 0, speeder: 0, beacon: 0 },
+    perfectHits: 0,
+    goldenHits: 0,
+    bestComboMult: 1,
+    directivesCompleted: 0,
+    _creditedWindow: -1,
   };
 }
 
@@ -142,23 +172,54 @@ export function applyHit(stats, target, elapsedMs) {
   const cfg = TARGET_TYPES[target.type];
   const directive = activeDirective(elapsedMs);
   const matchedPriority = !!directive && directive.priorityType === target.type;
-  let points = cfg.points;
+
+  const golden = !!target.golden;
+  let base = cfg.points;
+  if (golden) base *= GOLDEN_POINTS_MULT;
+
+  const combo = comboForStreak(stats.streak);
+  let points = base * combo.mult;
+
   if (matchedPriority) {
     points = directive.id === 'chain'
-      ? points + Math.min(stats.streak, 5) * 2 // chain bonus grows with streak
+      ? points + Math.min(stats.streak, 5) * 2
       : points * directive.multiplier;
   }
+
+  const reactionMs = Math.max(0, elapsedMs - target.spawnedAtMs);
+  const perfect = reactionMs <= PERFECT_MS;
+  if (perfect) points += PERFECT_BONUS;
+
+  points = Math.round(points);
+
   stats.score += points;
   stats.hits += 1;
   stats.hitsByType[target.type] += 1;
-  stats.reactionTotalMs += Math.max(0, elapsedMs - target.spawnedAtMs);
+  stats.reactionTotalMs += reactionMs;
   stats.streak += 1;
   stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+  if (perfect) stats.perfectHits += 1;
+  if (golden) stats.goldenHits += 1;
+  stats.bestComboMult = Math.max(stats.bestComboMult, combo.mult);
   if (directive) {
     stats.directiveHits += 1;
     if (matchedPriority) stats.priorityHits += 1;
   }
-  return { points, matchedPriority };
+
+  const directiveCompleted = creditDirectiveCompletion(stats, elapsedMs, directive, matchedPriority);
+
+  return { points, matchedPriority, golden, perfect, comboMult: combo.mult, directiveCompleted };
+}
+
+// +DIRECTIVE_BONUS the first time a directive window sees a priority hit.
+export function creditDirectiveCompletion(stats, elapsedMs, directive, matchedPriority) {
+  if (!directive || !matchedPriority) return false;
+  const windowIdx = Math.floor((elapsedMs - DIRECTIVE_START_MS) / DIRECTIVE_WINDOW_MS);
+  if (stats._creditedWindow === windowIdx) return false;
+  stats._creditedWindow = windowIdx;
+  stats.directivesCompleted += 1;
+  stats.score += DIRECTIVE_BONUS;
+  return true;
 }
 
 // Clicked empty sky: streak breaks, no point change.
@@ -191,13 +252,13 @@ export function applyExpire(stats, target, elapsedMs) {
 }
 
 export function gradeForScore(score) {
-  // Calibrated 2026-12-15 from human-skill bot simulation (200 runs/level):
-  // casual median ~1450 for a bot that never loses track; real humans track
-  // far fewer targets, so thresholds sit well below bot medians.
-  if (score >= 1250) return 'S';
-  if (score >= 1000) return 'A';
-  if (score >= 750) return 'B';
-  if (score >= 500) return 'C';
+  // Recalibrated 2026-12-15 after depth pass (fever/perfect/golden inflate
+  // scores ~+33% in 200-run bot sims: casual-bot median 1450 -> 1925).
+  // Thresholds scaled +~30% so S stays aspirational for booth humans.
+  if (score >= 1600) return 'S';
+  if (score >= 1300) return 'A';
+  if (score >= 950) return 'B';
+  if (score >= 650) return 'C';
   return 'D';
 }
 
@@ -213,6 +274,10 @@ export function computeResults(stats) {
       ? 0
       : Math.round((stats.priorityHits / stats.directiveHits) * 100),
     bestStreak: stats.bestStreak,
+    perfectHits: stats.perfectHits ?? 0,
+    goldenHits: stats.goldenHits ?? 0,
+    bestComboMult: stats.bestComboMult ?? 1,
+    directivesCompleted: stats.directivesCompleted ?? 0,
     hits: stats.hits,
     decoyHits: stats.decoyHits,
     escaped: stats.escaped,

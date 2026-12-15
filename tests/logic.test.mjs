@@ -87,7 +87,7 @@ test('priority hits score double during a directive', () => {
   const r2 = applyHit(stats, drone, 11_500);
   assert.equal(r2.points, 10);
   assert.equal(r2.matchedPriority, false);
-  assert.equal(stats.score, 50);
+  assert.equal(stats.score, 75); // 40 + 10 + 25 first-priority directive bonus
   assert.equal(stats.priorityHits, 1);
   assert.equal(stats.directiveHits, 2);
 });
@@ -142,10 +142,10 @@ test('computeResults derives accuracy, reaction, priority, grade', () => {
 });
 
 test('grade thresholds', () => {
-  assert.equal(gradeForScore(1250), 'S');
-  assert.equal(gradeForScore(1249), 'A');
-  assert.equal(gradeForScore(750), 'B');
-  assert.equal(gradeForScore(500), 'C');
+  assert.equal(gradeForScore(1600), 'S');
+  assert.equal(gradeForScore(1599), 'A');
+  assert.equal(gradeForScore(950), 'B');
+  assert.equal(gradeForScore(650), 'C');
   assert.equal(gradeForScore(0), 'D');
 });
 

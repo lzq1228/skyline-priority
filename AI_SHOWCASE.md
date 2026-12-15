@@ -56,3 +56,36 @@ the entrant's. Concrete, checkable artefacts of that workflow in this repo:
 Chose the concept and category, set the free-only/no-card constraint,
 approved scope and polish direction, playtested acceptance, and owns the
 Devpost/YouTube submission steps.
+
+## DeepSeek direct-code pass (2026-12-15, entrant-requested)
+
+The entrant judged the first polished build "plain" and directed that
+`deepseek-v4.1-flash-1214` (Alibaba Bailian, free-tier quota, auto-stop)
+write code directly, not just suggestions. Five bounded calls (reasoning
+disabled after the first batch burned its token budget on thinking):
+visual rendering, gameplay logic, CSS, plus two continuations. Adopted
+after verification:
+
+- **Visuals (its code, ~700 lines)**: aurora ribbons, drifting clouds,
+  shooting stars, nebula/vignette, rooftop antennas/spires/water towers
+  with blinking beacons, street glow; object-like targets — quadcopter
+  drone with spinning rotors, dart speeder with engine flame + trail,
+  faceted crystal beacon with pulse rings, RGB-split glitch decoy,
+  golden-variant halo.
+- **Gameplay depth (its design + code)**: Fever combo tiers
+  (streak 5/10/20 → ×1.25/×1.5/×2), PERFECT fast-reaction bonus
+  (≤450 ms, +5), rare GOLDEN targets (6%, 1.4 s, double base),
+  +25 first-priority-hit directive bonus; 5 new unit tests
+  (`tests/depth.test.mjs`, 23 total green).
+- **CSS (its full rewrite)**: glass HUD, gradient animated title,
+  neon buttons, glowing legend, gradient-border skill card.
+
+Fixes the integrating agent had to make to its code (honest record):
+undefined `now` in `v2DrawRooftop` (killed the frame loop — caught by
+headless E2E), five `REDUCED_MOTION` truthiness bugs (object vs
+`.matches`), speeder trail trimmed (read as a light-saber), aurora
+opacity halved, a redundant directive-bonus block it flagged itself was
+dropped, grade thresholds recalibrated +~30% from 200-run bot sims
+(score inflation +33%). Hit-feel layer (shockwaves, screen shake,
+fever vignette, PERFECT/GOLDEN floaters) added by the integrating agent.
+Verified: 23/23 tests, headless-Chromium full 75 s run, zero page errors.

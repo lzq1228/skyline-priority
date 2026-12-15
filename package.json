@@ -1,1 +1,11 @@
-{"description":"Skyline Priority — 75-second browser reaction/priority game (Cloud9 x JetBrains hackathon, Category 3)","name":"skyline-priority","private":true,"scripts":{"serve":"python3 -m http.server 8000","test":"node --test tests/logic.test.mjs"},"type":"module","version":"0.1.0"}
+{
+  "description": "Skyline Priority \u2014 75-second browser reaction/priority game (Cloud9 x JetBrains hackathon, Category 3)",
+  "name": "skyline-priority",
+  "private": true,
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test": "node --test tests/logic.test.mjs tests/depth.test.mjs"
+  },
+  "type": "module",
+  "version": "0.1.0"
+}

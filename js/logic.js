@@ -178,12 +178,13 @@ export function applyExpire(stats, target, elapsedMs) {
 }
 
 export function gradeForScore(score) {
-  // Calibrated from bot simulation (perfect-ish play scores ~1600);
-  // a strong human run lands roughly in the 800-1100 band. Retune in January.
-  if (score >= 1050) return 'S';
-  if (score >= 850) return 'A';
-  if (score >= 650) return 'B';
-  if (score >= 450) return 'C';
+  // Calibrated 2026-12-15 from human-skill bot simulation (200 runs/level):
+  // casual median ~1450 for a bot that never loses track; real humans track
+  // far fewer targets, so thresholds sit well below bot medians.
+  if (score >= 1250) return 'S';
+  if (score >= 1000) return 'A';
+  if (score >= 750) return 'B';
+  if (score >= 500) return 'C';
   return 'D';
 }
 

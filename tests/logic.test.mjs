@@ -142,10 +142,10 @@ test('computeResults derives accuracy, reaction, priority, grade', () => {
 });
 
 test('grade thresholds', () => {
-  assert.equal(gradeForScore(1050), 'S');
-  assert.equal(gradeForScore(1049), 'A');
-  assert.equal(gradeForScore(650), 'B');
-  assert.equal(gradeForScore(450), 'C');
+  assert.equal(gradeForScore(1250), 'S');
+  assert.equal(gradeForScore(1249), 'A');
+  assert.equal(gradeForScore(750), 'B');
+  assert.equal(gradeForScore(500), 'C');
   assert.equal(gradeForScore(0), 'D');
 });
 

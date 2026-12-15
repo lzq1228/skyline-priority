@@ -20,7 +20,7 @@ export const DIRECTIVES = [
   { id: 'chain',    label: 'CHAIN THE DRONES',     priorityType: 'drone',   multiplier: 1 },
 ];
 export const DIRECTIVE_START_MS = 10_000;
-export const DIRECTIVE_WINDOW_MS = 12_000;
+export const DIRECTIVE_WINDOW_MS = 13_000; // 10s + 5x13s = 75s exactly, no truncated final directive
 
 // Deterministic RNG (mulberry32) so tests and seeded demo runs are stable.
 export function createRng(seed) {
@@ -44,26 +44,38 @@ export function difficultyAt(elapsedMs) {
   const t = Math.min(1, Math.max(0, elapsedMs / GAME_DURATION_MS));
   return {
     spawnIntervalMs: Math.round(900 - 480 * t), // 900ms -> 420ms
-    speedScale: 1 + 0.6 * t,                    // 1.0x -> 1.6x
+    speedScale: 1 + 0.5 * t,                    // 1.0x -> 1.5x (capped: late speeders stay catchable)
   };
 }
 
-export function pickType(rng) {
-  const total = Object.values(TARGET_TYPES).reduce((s, c) => s + c.weight, 0);
+export function pickType(rng, elapsedMs = Infinity) {
+  // No decoys during the 8s warm-up: booth players learn targets first.
+  const entries = Object.entries(TARGET_TYPES)
+    .filter(([type]) => type !== 'decoy' || elapsedMs >= 8_000);
+  const total = entries.reduce((s, [, c]) => s + c.weight, 0);
   let roll = rng() * total;
-  for (const [type, cfg] of Object.entries(TARGET_TYPES)) {
+  for (const [type, cfg] of entries) {
     roll -= cfg.weight;
     if (roll < 0) return type;
   }
   return 'drone';
 }
 
-export function spawnTarget(rng, id, elapsedMs, field) {
-  const type = pickType(rng);
+export function spawnTarget(rng, id, elapsedMs, field, existing = []) {
+  const type = pickType(rng, elapsedMs);
   const cfg = TARGET_TYPES[type];
   const margin = cfg.radius + 8;
-  const x = margin + rng() * Math.max(1, field.width - margin * 2);
-  const y = margin + rng() * Math.max(1, field.height - margin * 2);
+  // Reject stacked spawns (ambiguous taps): up to 8 candidates, then accept.
+  let x = margin, y = margin;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    x = margin + rng() * Math.max(1, field.width - margin * 2);
+    y = margin + rng() * Math.max(1, field.height - margin * 2);
+    const clear = existing.every((t) => {
+      const dx = x - t.x, dy = y - t.y, min = cfg.radius + t.radius + 16;
+      return dx * dx + dy * dy >= min * min;
+    });
+    if (clear) break;
+  }
   const angle = rng() * Math.PI * 2;
   const speed = (cfg.speed[0] + rng() * (cfg.speed[1] - cfg.speed[0]))
     * difficultyAt(elapsedMs).speedScale;
@@ -97,12 +109,13 @@ export function isExpired(target, elapsedMs) {
 }
 
 // Topmost (most recently spawned) target under the point, or null.
-export function hitTest(targets, x, y) {
+export function hitTest(targets, x, y, slopPx = 0) {
   for (let i = targets.length - 1; i >= 0; i--) {
     const t = targets[i];
     const dx = x - t.x;
     const dy = y - t.y;
-    if (dx * dx + dy * dy <= t.radius * t.radius) return t;
+    const r = t.radius + slopPx;
+    if (dx * dx + dy * dy <= r * r) return t;
   }
   return null;
 }

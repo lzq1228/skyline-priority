@@ -15,7 +15,7 @@ Cloud9 assets. Static site, no build step, no runtime dependencies.
 ## Gameplay invariants
 - One run is exactly 75 seconds; single input (mouse/touch tap).
 - Decoys are never correct to click. Coach directives rotate from t=10s
-  every 12s and double priority-type points (chain directive adds streak bonus).
+  every 13s and double priority-type points (chain directive adds streak bonus).
 - Results skill card always shows grade, score, avg reaction, accuracy,
   priority-call %, and best streak.
 - Colorblind mode must keep target types separable by shape, not color alone.

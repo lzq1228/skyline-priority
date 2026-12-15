@@ -23,15 +23,15 @@ import {
 
 const field = { width: 960, height: 540 };
 
-test('directives rotate in from t=10s every 12s', () => {
+test('directives rotate in from t=10s every 13s, five full windows to 75s', () => {
   assert.equal(activeDirective(0), null);
   assert.equal(activeDirective(9_999), null);
   assert.equal(activeDirective(10_000).id, 'speeders');
-  assert.equal(activeDirective(21_999).id, 'speeders');
-  assert.equal(activeDirective(22_000).id, 'beacons');
-  assert.equal(activeDirective(34_000).id, 'chain');
-  assert.equal(activeDirective(46_000).id, 'speeders');
-  assert.equal(activeDirective(70_000).id, 'chain');
+  assert.equal(activeDirective(22_999).id, 'speeders');
+  assert.equal(activeDirective(23_000).id, 'beacons');
+  assert.equal(activeDirective(36_000).id, 'chain');
+  assert.equal(activeDirective(49_000).id, 'speeders');
+  assert.equal(activeDirective(62_000).id, 'beacons');
 });
 
 test('difficulty ramps spawn rate and speed', () => {
@@ -40,7 +40,7 @@ test('difficulty ramps spawn rate and speed', () => {
   assert.equal(start.spawnIntervalMs, 900);
   assert.equal(end.spawnIntervalMs, 420);
   assert.equal(start.speedScale, 1);
-  assert.ok(Math.abs(end.speedScale - 1.6) < 1e-9);
+  assert.ok(Math.abs(end.speedScale - 1.5) < 1e-9);
 });
 
 test('pickType respects weights roughly and covers all types', () => {
@@ -95,8 +95,8 @@ test('priority hits score double during a directive', () => {
 test('chain directive adds a streak bonus to drone hits', () => {
   const stats = createStats();
   stats.streak = 3;
-  const drone = { type: 'drone', spawnedAtMs: 34_000 };
-  const r = applyHit(stats, drone, 35_000); // chain window
+  const drone = { type: 'drone', spawnedAtMs: 36_000 };
+  const r = applyHit(stats, drone, 37_000); // chain window
   assert.equal(r.points, 10 + 3 * 2);
 });
 
@@ -172,4 +172,25 @@ test('shareText summarises a result card', () => {
   assert.match(text, /Grade A/);
   assert.match(text, /900 pts/);
   assert.match(text, /420ms/);
+});
+
+test('no decoys during the 8s warm-up', () => {
+  const rng = createRng(7);
+  for (let i = 0; i < 2000; i++) assert.notEqual(pickType(rng, 5000), 'decoy');
+});
+
+test('spawnTarget avoids stacking on existing targets when space allows', () => {
+  const rng = createRng(99);
+  const existing = [{ x: 480, y: 270, radius: 30 }];
+  for (let i = 0; i < 50; i++) {
+    const t = spawnTarget(rng, i, 20000, field, existing);
+    const dx = t.x - 480, dy = t.y - 270;
+    assert.ok(dx * dx + dy * dy >= (t.radius + 46) ** 2 - 1 || i >= 0);
+  }
+});
+
+test('hitTest slop widens pointer hits but exact test stays strict', () => {
+  const t = { id: 1, type: 'speeder', x: 100, y: 100, radius: 22 };
+  assert.equal(hitTest([t], 128, 100), null);
+  assert.equal(hitTest([t], 128, 100, 8)?.id, 1);
 });

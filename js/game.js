@@ -236,7 +236,7 @@ function update(now, dtMs) {
   const interval = difficultyAt(elapsed).spawnIntervalMs;
   while (spawnAccMs >= interval) {
     spawnAccMs -= interval;
-    targets.push(spawnTarget(rng, nextId++, elapsed, FIELD));
+    targets.push(spawnTarget(rng, nextId++, elapsed, FIELD, targets));
   }
 
   const survivors = [];
@@ -513,7 +513,7 @@ function draw(now) {
 }
 
 function frame(now) {
-  const dtMs = Math.min(100, now - lastFrame || 16);
+  const dtMs = Math.min(50, now - lastFrame || 16); // clamp lag spikes
   lastFrame = now;
   if (state === 'playing') update(now, dtMs);
   draw(now);
@@ -528,12 +528,12 @@ function fitCanvas() {
 }
 
 // Single tap path shared by pointer and keyboard (Space/Enter at reticle).
-function tapAt(x, y) {
+function tapAt(x, y, slopPx = 0) {
   if (state !== 'playing') return;
   const palette = settings.colorblind ? PALETTES.colorblind : PALETTES.normal;
   const now = performance.now();
   const elapsed = elapsedMs(now);
-  const target = hitTest(targets, x, y);
+  const target = hitTest(targets, x, y, slopPx);
   if (!target) {
     applyMiss(stats);
     addFloater(x, y, 'MISS', '#9aa6d8', now);

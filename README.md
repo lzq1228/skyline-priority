@@ -5,7 +5,7 @@ Cloud9 × JetBrains "Sky's The Limit" hackathon, Category 3 (Event Mini Game).
 Original name, art, and code — no Riot or Cloud9 assets.
 
 Guard the sky lane: tap drones, speeders, and beacons; never tap the decoys.
-From 0:10 a coach directive rotates every 12 seconds and changes which target
+From 0:10 a coach directive rotates every 13 seconds and changes which target
 type is the priority — priority hits score double, so raw aim is not enough.
 The run ends with a skill card (grade, score, average reaction time,
 accuracy, priority-call %, best streak) and a local leaderboard.
